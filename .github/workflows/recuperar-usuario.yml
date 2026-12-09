@@ -1,0 +1,63 @@
+name: Recuperar usuario OCI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recuperar:
+    runs-on: ubuntu-latest
+
+    env:
+      OCI_CLI_USER: ${{ secrets.OCI_USER }}
+      OCI_CLI_TENANCY: ${{ secrets.OCI_TENANCY }}
+      OCI_CLI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+      OCI_CLI_KEY_CONTENT: ${{ secrets.OCI_KEY }}
+      OCI_CLI_REGION: eu-madrid-1
+
+    steps:
+      - name: Instalar dependencias
+        run: pip install oci-cli cryptography
+
+      - name: Consultar y cifrar usuario
+        shell: bash
+        run: |
+          python <<'PY'
+          import os
+          import subprocess
+          import base64
+          from cryptography.hazmat.primitives.asymmetric import rsa, padding
+          from cryptography.hazmat.primitives import hashes
+
+          modulus = "qRKavwwB81K6lIta2bsMjr78S5JuxelrAQiZewB7KjCZ89GynCyccwigUWRSrY157xGfCeHq5n69jinTikEW5yBfEyadxo5f7IovHWH+01V2M16FbVci//dzFzBMLaejsuffKGIC1F50GZda3M988cdl7sSTATvUgZm55pe5ExzKV54f8p0KC1XlWq7eNgwNRx9I/fjz1YM2ookTn9WEFaoO9Ib+x8xw/vKLHRvJUW+QXMBgzSbFsLkTUlVjAZuFlRDPjk/C/IZVnTJVzXHJQyEnE4ZDbKKFJ3i05Kro0OkWgrls+l9/wZrgqgaJDS8cEajzsXEo86Fixb/fIdx4AZ/2Dlz1VHutp487coHBRUz4ipU/qobwQBGJaxGIjjssEBzPiAcwm40ZEAwRO8mDqbkEeqK6H/q8mFvcudBMsC+EZ8neUvj7ahiygbEg+yDESm5VostEwdtkH7YcyDBPsNtyjXzXLGeCd9BENGnOGbpu/hOpLxHxOa3dOC49pp79"
+
+          n = int.from_bytes(base64.b64decode(modulus), "big")
+          public_key = rsa.RSAPublicNumbers(65537, n).public_key()
+
+          result = subprocess.run(
+              [
+                  "oci", "iam", "user", "get",
+                  "--user-id", os.environ["OCI_CLI_USER"],
+                  "--query", "data.name",
+                  "--raw-output"
+              ],
+              capture_output=True
+          )
+
+          if result.returncode != 0:
+              raise SystemExit("Error consultando Oracle OCI")
+
+          encrypted = public_key.encrypt(
+              result.stdout.strip(),
+              padding.OAEP(
+                  mgf=padding.MGF1(hashes.SHA1()),
+                  algorithm=hashes.SHA1(),
+                  label=None
+              )
+          )
+
+          print("RESULTADO CIFRADO:")
+          print(base64.b64encode(encrypted).decode())
+          PY
