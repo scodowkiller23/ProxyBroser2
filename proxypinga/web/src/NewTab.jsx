@@ -1,3 +1,4 @@
+import CasinoFantasyCard from './CasinoFantasyCard.jsx';
 import { useEffect, useState } from 'react';
 import Icon from './icons.jsx';
 import { hostOf } from './proxy.js';
@@ -202,6 +203,7 @@ export default function NewTab({ s, set, onOpen, onSearch, games, onGame, onAllG
           <Icon name="search" />
           <input aria-label="Buscar" placeholder="Busca o escribe una dirección" value={q} onChange={(e) => setQ(e.target.value)} />
         </form>
+      <div className="cfFeatures"><CasinoFantasyCard /></div>
         {inlineShortcuts && (
           <div className="sc-grid pp-in d6">
             <Shortcuts s={s} set={set} onOpen={onOpen} size="big" edit={editShortcuts} />

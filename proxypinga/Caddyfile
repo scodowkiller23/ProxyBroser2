@@ -11,3 +11,8 @@
 	encode zstd gzip
 	reverse_proxy n8n:5678
 }
+
+casinofantasy.143.47.39.212.nip.io {
+  encode zstd gzip
+  reverse_proxy casinofantasy:3000
+}

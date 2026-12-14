@@ -1,3 +1,4 @@
+import CasinoFantasyCard from './CasinoFantasyCard.jsx';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Browser from './Browser.jsx';
@@ -59,6 +60,7 @@ function Entrada({ onIn, expired }) {
         <button type="submit" className="btn-on" disabled={busy || !ready}>{busy ? 'Un momento…' : reg ? 'Crear cuenta y entrar' : 'Entrar'}</button>
         {err && <span className="err" role="alert">{err}</span>}
       </form>
+      <div className="cfFeatures"><CasinoFantasyCard /></div>
     </div>
   );
 }

@@ -1,0 +1,40 @@
+.cfFeatures {
+  display: flex;
+  flex-wrap: wrap;
+  width: min(100%, 592px);
+  gap: 0 16px;
+  justify-content: center;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+.cfFeatures > a { flex: 1 1 245px; max-width: 288px; min-width: 0; }
+.login:has(.cfFeatures) { flex-direction: column; justify-content: safe center; overflow-y: auto; }
+.login:has(.cfFeatures) > * { flex-shrink: 0; }
+.cfFeatures .cfCard {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  margin: 18px 0;
+  padding: 18px 13px 12px;
+  background: radial-gradient(ellipse at top right, #693772, transparent 75%), #21152f;
+  border: 1px solid #aa728d;
+  color: #ffdfa2;
+  text-decoration: none;
+  text-align: left;
+}
+.cfTicket {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  background: #ffcf77;
+  color: #301733;
+  padding: 3px 11px;
+  font: 800 11px/1.3 system-ui;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.cfTitle { font: bold 24px/1.4 Georgia, serif; align-self: end; }
+.cfCaption { color: #f0d7ec; font-size: 12px; margin-bottom: 12px; }
+.cfPlay { display: flex; justify-content: space-between; align-self: end; padding: 7px 10px; background: #723968; border: 1px solid #bf82af; color: white; font: 800 14px/1.2 system-ui; }
+.cfCard:hover .cfPlay { background: #934a86; }
+.cfCard:focus-visible { outline: 2px solid #ffcf77; outline-offset: 3px; }
