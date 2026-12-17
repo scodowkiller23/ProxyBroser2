@@ -174,7 +174,7 @@ function GamesWidget({ games, onGame, onAll }) {
   );
 }
 
-export default function NewTab({ s, set, onOpen, onSearch, games, onGame, onAllGames, editShortcuts }) {
+export default function NewTab({ hub, s, set, onOpen, onSearch, games, onGame, onAllGames, editShortcuts }) {
   const now = useNow();
   const [q, setQ] = useState('');
   const L = LAYOUT[s.layout];
@@ -202,6 +202,7 @@ export default function NewTab({ s, set, onOpen, onSearch, games, onGame, onAllG
           <Icon name="search" />
           <input aria-label="Buscar" placeholder="Busca o escribe una dirección" value={q} onChange={(e) => setQ(e.target.value)} />
         </form>
+        <div className="hub-slot" style={{width:L.searchW}}>{hub}</div>
         {inlineShortcuts && (
           <div className="sc-grid pp-in d6">
             <Shortcuts s={s} set={set} onOpen={onOpen} size="big" edit={editShortcuts} />

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Arcade, titles } from './Arcade.jsx';
 import { api } from './api.js';
+import Icon from './icons.jsx';
+import SteamShelf from './SteamShelf.jsx';
 import './hub.css';
 
 function petState(key) {
@@ -22,8 +24,6 @@ function Pet({ level }) {
     </g>
   </svg>;
 }
-const euro=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
-const specials='https://store.steampowered.com/search/?specials=1';
 const labels=['Arcade','Mascota','Ofertas de Steam','JuegoDiario301'];
 export default function Hub({user,open}) {
   const key='pp-arcade:'+user;
@@ -60,28 +60,23 @@ export default function Hub({user,open}) {
     best[game]=(game===0?Math.max:Math.min)(best[game]??n,n);
     update({xp:pet.xp+5,best});
   }
-  const top=deals?.[0];
-  return <div className="pinga-hub">
-    {labels.map((label,i)=><button key={label} className={'hub-tile hub-'+i} onClick={()=>show(i)}>
-      {i===1?<Pet level={level}/>:<span aria-hidden="true">{['🕹️','','🏷️','📆'][i]}</span>}
-      <div><b>{label}</b><small>{['3 minijuegos',pet.name+' · Nv. '+level,top?'−'+top.off+'% · '+top.name:'Ver descuentos','Jugar ahora'][i]}</small></div>
+  return <div className="pinga-hub pp-in d6">
+    {labels.map((label,i)=><button key={label} aria-label={label} title={label} className={'hub-tile hub-'+i} onClick={()=>show(i)}>
+      {i===1?<Pet level={level}/>:<Icon name={['games','','tag','calendar'][i]} size={19} stroke={1.8}/>}
+      <span>{['Arcade',pet.name,'Steam','301'][i]}</span>
     </button>)}
-    <dialog className="hub-dialog" ref={dialog} aria-label={labels[panel]} onClose={()=>{play(-1);setPanel(-1)}}>
-      <button className="hub-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>✕</button>
+    <dialog className={'hub-dialog'+(panel===2?' steam-shelf':'')} ref={dialog} aria-label={labels[panel]} onClose={()=>{play(-1);setPanel(-1)}}>
+      <button className="hub-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}><Icon name="close"/></button>
       {panel===0 && (game<0?<><h2>Arcade</h2><p>Gana 5 XP para {pet.name} por partida completada.</p>
-        {titles.map((t,i)=><button className="hub-list" key={t} onClick={()=>play(i)}>{['🌠','🦋','💡'][i]} {t}<small>{['Reflejos','Memoria','Lógica'][i]} →</small></button>)}</>:
+        {titles.map((t,i)=><button className="hub-list" key={t} onClick={()=>play(i)}>{t}<small>{['Reflejos','Memoria','Lógica'][i]} <Icon name="fwd" size={14}/></small></button>)}</>:
         <><Arcade id={game} reward={reward} best={pet.best[game]}/><button onClick={()=>play(-1)}>Volver</button></>)}
       {panel===1 && <><Pet level={level}/><h2>{pet.name}</h2><p>Nivel {level} · {pet.xp} XP</p>
         <progress value={pet.xp%20} max="20"/><p>{20-pet.xp%20} XP para subir de nivel</p>
-        <button disabled={pet.fed===today} onClick={()=>update({fed:today,xp:pet.xp+5})}>{pet.fed===today?'¡Hasta mañana!':'🍓 Dar de comer · +5 XP'}</button>
+        <button className="hub-primary" disabled={pet.fed===today} onClick={()=>update({fed:today,xp:pet.xp+5})}>{pet.fed===today?'¡Hasta mañana!':'Dar de comer · +5 XP'}</button>
         <button onClick={()=>show(0)}>Jugar</button>
         <form onSubmit={e=>{e.preventDefault();const name=e.target.elements.petName.value.trim();if(name)update({name})}}>
           <input aria-label="Nombre de la mascota" name="petName" required maxLength={14} defaultValue={pet.name}/><button>Renombrar</button></form></>}
-      {panel===2 && <><h2>Steam · España</h2><p>Ofertas destacadas en euros. Comprueba el precio final en Steam.</p>
-        {!deals?<p>Consultando Steam…</p>:!top?<p>Ahora mismo no hay precios disponibles.</p>:deals.map(g=>
-          <button key={g.id} className="hub-list" onClick={()=>go('https://store.steampowered.com/app/'+g.id+'/')}>
-            {g.name}<small>−{g.off}% · {euro.format(g.price/100)}</small></button>)}
-        <button onClick={()=>go(specials)}>Todas las ofertas ↗</button></>}
+      {panel===2 && <SteamShelf deals={deals} go={go}/>}
       {warning&&<p>No se pudo guardar en este navegador.</p>}
     </dialog>
   </div>;

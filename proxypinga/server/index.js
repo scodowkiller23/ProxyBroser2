@@ -1,4 +1,4 @@
-import { offers } from './deals.js';
+import { offers, cover } from './deals.js';
 import { createServer } from 'node:http';
 import { createHmac } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -204,6 +204,7 @@ app.get('/api/turn', { preHandler: auth }, async () => {
 });
 
 app.get('/api/steam-offers', { preHandler: auth }, offers);
+app.get('/api/steam-offers/:id/cover', { preHandler: auth }, cover);
 app.get('/api/me', { preHandler: auth }, async (req) => ({ user: users.public(req.user), notice: NOTICE }));
 
 // Foto de perfil: el navegador la recorta a 128px y la manda como data URL.

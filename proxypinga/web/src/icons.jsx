@@ -1,4 +1,6 @@
 const P = {
+  tag: <path d="M3 3h8l10 10-8 8L3 11Z M7.5 7.5h.1" />,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m3 0h2"/></>,
   back: <path d="M15 18l-6-6 6-6" />,
   fwd: <path d="M9 18l6-6-6-6" />,
   reload: <><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></>,

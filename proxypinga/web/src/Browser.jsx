@@ -9,7 +9,7 @@ import Admin from './Admin.jsx';
 import UserMenu from './UserMenu.jsx';
 import { api } from './api.js';
 import { initProxy, toUrl, hostOf, matchRule } from './proxy.js';
-import { ENGINES, cssVars, useSettings } from './theme.js';
+import { ENGINES, cssVars, useSettings, palette } from './theme.js';
 
 let nextId = 1;
 const newTab = (kind = 'new', url = '') => ({ id: nextId++, kind, url, title: '' });
@@ -314,14 +314,13 @@ export default function Browser({ me, setMe, onLogout }) {
           <button type="button" className={'pp-ic side' + (drawer ? ' on' : '')} aria-label="Ajustes" title="Ajustes" aria-expanded={drawer} onClick={() => setDrawer(!drawer)}><Icon name="gear" size={20} stroke={1.9} /></button>
         </nav>
 
-        <div className={'content' + (active.kind === 'new' ? ' home-stack' : '')}>
-          {active.kind === 'new' && <Hub user={me.username} open={openNew} games={games} shortcuts={s.shortcuts} />}
+        <div data-paper={!!palette(s).light} className={'content' + (active.kind === 'new' ? ' home-stack' : '')}>
           {tabs.filter((t) => t.kind === 'web').map((t) => (
             <WebView key={t.id} tab={t} active={t.id === active.id} scramjet={scramjet} register={register} onUrl={onUrl} onTitle={onTitle} />
           ))}
           {isWeb && !scramjet && (proxyErr ? <div className="center-page"><h2>No se pudo arrancar el proxy</h2><p className="muted">{proxyErr}</p></div> : <Loader text="Preparando el proxy…" />)}
           {active.kind === 'new' && (
-            <NewTab s={s} set={set} onOpen={(u) => navigate(active.id, u)} onSearch={go} games={games}
+            <NewTab hub={<Hub user={me.username} open={openNew} />} s={s} set={set} onOpen={(u) => navigate(active.id, u)} onSearch={go} games={games}
               onGame={(g) => navigate(active.id, g.link)} onAllGames={() => openKind('games')} editShortcuts={editShortcuts} />
           )}
           {active.kind === 'games' && <Games games={games} onPlay={(g) => openNew(g.link)} />}
