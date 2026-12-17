@@ -47,10 +47,22 @@ jobs:
           set -o pipefail
           case "${{ inputs.comando }}" in
             desplegar)
-              rsync -az --delete --exclude data --exclude .env --exclude node_modules --exclude web/dist \
-                proxypinga/ "$VM:proxypinga/"
-              printf 'DOMAIN=%s\nADMIN_PASSWORD=%s\nN8N_DOMAIN=%s\n' "$DOMAIN" "$ADMIN_PASSWORD" "$N8N_DOMAIN" | ssh "$VM" 'umask 077; cat > proxypinga/.env'
-              ssh "$VM" 'bash proxypinga/deploy.sh' 2>&1 | tee salida.txt
+          set -eu
+          tmp=$(ssh "$VM" 'mktemp -d')
+          scp proxypinga/web/src/Hub.jsx "$VM:$tmp/"
+          ssh "$VM" "cd proxypinga && bash -se -- '$tmp'" <<'REMOTE' 2>&1 | tee salida.txt
+          set -eu
+          backup=$1
+          echo "2651eaedc9f01147656a803836877124df77ad8e3f33864f8996d4a3f02f61d5  web/src/Hub.jsx" | sha256sum -c -
+          cp web/src/Hub.jsx "$backup/old"
+          trap 'cp "$backup/old" web/src/Hub.jsx; docker compose up -d --no-deps --build app </dev/null' ERR
+          cp "$backup/Hub.jsx" web/src/Hub.jsx
+          docker compose up -d --no-deps --build app </dev/null
+          sleep 5
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/').then(r=>r.text()).then(s=>fetch('http://127.0.0.1:8080/'+s.match(/assets[^ ]+?\.js/)[0])).then(r=>r.text()).then(s=>{if(!s.includes('https://301juegodiario.com/'))process.exit(1)})" </dev/null
+          echo "301 verificado"
+          echo "::notice title=301::Enlace verificado en Oracle"
+          REMOTE
               ;;
             desplegar-n8n)
               # Sube n8n + Postgres (canal/) y recrea solo el Caddy del proxy para que sirva el dominio de n8n.
