@@ -224,6 +224,7 @@ export default function Browser({ me, setMe, onLogout }) {
 
   const frame = frames.current.get(active.id);
   const isWeb = active.kind === 'web';
+  const steamDB = isWeb && /^https:\/\/(www\.)?steamdb\.info(\/|$)/i.test(active.url);
   const bookmark = () => {
     if (!isWeb || s.shortcuts.some((x) => x.url === active.url)) return;
     set({ shortcuts: [...s.shortcuts, { label: (active.title || hostOf(active.url)).slice(0, 14), url: active.url }].slice(0, 15) });
@@ -265,6 +266,8 @@ export default function Browser({ me, setMe, onLogout }) {
           <Icon name={isWeb ? 'lock' : 'search'} size={15} />
           <input ref={addrRef} aria-label="Dirección o búsqueda" placeholder="Busca en la web o escribe una dirección"
             value={address} onChange={(e) => setAddress(e.target.value)} onFocus={(e) => e.target.select()} />
+          {steamDB && <a href={active.url} target="_blank" rel="noopener noreferrer"
+            style={{ whiteSpace: 'nowrap', color: 'inherit' }}>Abrir sin proxy ↗</a>}
           {isWeb && <button type="button" className="star" aria-label="Añadir a accesos directos" onClick={bookmark}><Icon name="star" size={16} /></button>}
         </form>
         <UserMenu me={me} setMe={setMe} displayName={s.name} onLogout={() => onLogout(false)} />
