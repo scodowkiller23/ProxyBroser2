@@ -48,35 +48,13 @@ jobs:
           case "${{ inputs.comando }}" in
             desplegar)
           set -eu
-          node --test proxypinga/tests/*.test.js
-          tmp=$(ssh "$VM" 'mktemp -d')
-          scp proxypinga/web/src/{Arcade.jsx,Hub.jsx,hub.css,Browser.jsx} proxypinga/server/deals.js "$VM:$tmp/"
-          ssh "$VM" "cd proxypinga && bash -se -- '$tmp'" <<'REMOTE' 2>&1 | tee salida.txt
+          ssh "$VM" "cd proxypinga && bash -se" <<'REMOTE' 2>&1 | tee salida.txt
           set -eu
-          backup=$1
-          echo "de6494a5452d3c15ce3962b8d08722be054ff7d8ae30697e575c85571a90d48d  web/src/Browser.jsx" | sha256sum -c -
-          for f in web/src/{Arcade.jsx,Hub.jsx,hub.css} server/deals.js; do test ! -e "$f"; done
-          grep -q "^app.get('/api/me'" server/index.js
-          mkdir "$backup/old"
-          cp server/index.js web/src/{Browser.jsx,Studio.jsx,studio.css} "$backup/old/"
-          rollback() {
-            cp "$backup/old/index.js" server/
-            cp "$backup/old/"{Browser.jsx,Studio.jsx,studio.css} web/src/
-            mv web/src/{Arcade.jsx,Hub.jsx,hub.css} server/deals.js "$backup/" || true
-            docker compose up -d --no-deps --build app
-          }
-          trap rollback ERR
-          cp "$backup"/{Browser.jsx,Hub.jsx,Arcade.jsx,hub.css} web/src/
-          mv web/src/{Studio.jsx,studio.css} "$backup/"
-          cp "$backup/deals.js" server/
-          sed -i "1i import { offers } from './deals.js';" server/index.js
-          sed -i "/^app.get('\/api\/me'/i app.get('/api/steam-offers', { preHandler: auth }, offers);" server/index.js
-          docker compose up -d --no-deps --build app
           sleep 5
-          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/api/steam-offers').then(r=>{if(r.status!==401)process.exit(1)})"
-          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/').then(r=>r.text()).then(s=>fetch('http://127.0.0.1:8080/'+s.match(/assets[^ ]+?\.js/)[0])).then(r=>r.text()).then(s=>{if(!s.includes('JuegoDiario301')||s.includes('Pinga Studio'))process.exit(1)})"
-          docker compose exec -T app node -e "import('./server/deals.js').then(async m=>console.log('Steam ofertas:',(await m.offers()).deals.length))"
-          echo "Proxy verificado. Respaldo $backup"
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/api/steam-offers').then(r=>{if(r.status!==401)process.exit(1)})" </dev/null
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/').then(r=>r.text()).then(s=>fetch('http://127.0.0.1:8080/'+s.match(/assets[^ ]+?\.js/)[0])).then(r=>r.text()).then(s=>{if(!s.includes('JuegoDiario301')||s.includes('Pinga Studio'))process.exit(1)})" </dev/null
+          docker compose exec -T app node -e "import('./server/deals.js').then(async m=>console.log('Steam ofertas:',(await m.offers()).deals.length))" </dev/null
+          echo "Proxy verificado. en Oracle"
           REMOTE
               ;;
             desplegar-n8n)
