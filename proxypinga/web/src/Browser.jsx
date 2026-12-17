@@ -1,3 +1,4 @@
+import Hub from './Hub.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './icons.jsx';
 import Background from './Background.jsx';
@@ -71,6 +72,32 @@ function Blocked({ url }) {
 
 export default function Browser({ me, setMe, onLogout }) {
   const [s, set, reset] = useSettings(me.username, me.display.replace(/^\(DIOS\)\s*/, ''));
+  const [focusMode, setFocusMode] = useState(false);
+  const shell = useRef(null);
+  const toggleScreen = useCallback(async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (focusMode) { setFocusMode(false); return; }
+    setFocusMode(true);
+    try { await shell.current.requestFullscreen(); } catch { /* vista sin barras */ }
+  }, [focusMode]);
+  useEffect(() => {
+    function sync() { setFocusMode(document.fullscreenElement === shell.current); }
+    function key(e) {
+      if (e.key === 'F11' || (e.key === 'Escape' && focusMode && !document.querySelector('dialog[open]'))) {
+        e.preventDefault();
+        if (!e.repeat) toggleScreen();
+      }
+    }
+    window.addEventListener('keydown', key);
+    document.addEventListener('fullscreenchange', sync);
+    return () => {
+      window.removeEventListener('keydown', key);
+      document.removeEventListener('fullscreenchange', sync);
+    };
+  }, [toggleScreen,focusMode]);
   const [tabs, setTabs] = useState(() => [newTab()]);
   const [activeId, setActiveId] = useState(tabs[0].id);
   const [scramjet, setScramjet] = useState(null);
@@ -233,7 +260,8 @@ export default function Browser({ me, setMe, onLogout }) {
   const tabLabel = (t) => t.title || TITLES[t.kind] || hostOf(t.url) || 'Cargando…';
 
   return (
-    <div className={'pp pp-t tabstyle-' + s.tabStyle + (s.glossy ? ' glossy' : '')} style={cssVars(s)}>
+    <div ref={shell} data-focus={focusMode} className={'pp pp-t tabstyle-' + s.tabStyle + (s.glossy ? ' glossy' : '')} style={cssVars(s)}>
+      {focusMode && <button className="focus-exit" onClick={toggleScreen} aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⤡</button>}
       <div className="tabbar pp-top">
         <div className="brand">
           <img src="/sprites/icono.webp" alt="" width="26" height="26" />
@@ -270,6 +298,7 @@ export default function Browser({ me, setMe, onLogout }) {
             style={{ whiteSpace: 'nowrap', color: 'inherit' }}>Abrir sin proxy ↗</a>}
           {isWeb && <button type="button" className="star" aria-label="Añadir a accesos directos" onClick={bookmark}><Icon name="star" size={16} /></button>}
         </form>
+        <button className="nav-btn focus-enter" title="Pantalla completa (F11)" aria-label="Pantalla completa" onClick={toggleScreen}>⛶</button>
         <UserMenu me={me} setMe={setMe} displayName={s.name} onLogout={() => onLogout(false)} />
       </div>
 
@@ -285,7 +314,8 @@ export default function Browser({ me, setMe, onLogout }) {
           <button type="button" className={'pp-ic side' + (drawer ? ' on' : '')} aria-label="Ajustes" title="Ajustes" aria-expanded={drawer} onClick={() => setDrawer(!drawer)}><Icon name="gear" size={20} stroke={1.9} /></button>
         </nav>
 
-        <div className="content">
+        <div className={'content' + (active.kind === 'new' ? ' home-stack' : '')}>
+          {active.kind === 'new' && <Hub user={me.username} open={openNew} games={games} shortcuts={s.shortcuts} />}
           {tabs.filter((t) => t.kind === 'web').map((t) => (
             <WebView key={t.id} tab={t} active={t.id === active.id} scramjet={scramjet} register={register} onUrl={onUrl} onTitle={onTitle} />
           ))}
