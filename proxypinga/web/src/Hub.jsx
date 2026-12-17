@@ -8,7 +8,7 @@ function petState(key) {
     const saved=JSON.parse(localStorage.getItem(key));
     if(Number.isSafeInteger(saved?.xp) && Array.isArray(saved.best))return saved;
   } catch {}
-  return {xp:0,best:[],name:'Mochi',daily:''};
+  return {xp:0,best:[],name:'Mochi'};
 }
 
 function Pet({ level }) {
@@ -25,7 +25,7 @@ function Pet({ level }) {
 const euro=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
 const specials='https://store.steampowered.com/search/?specials=1';
 const labels=['Arcade','Mascota','Ofertas de Steam','JuegoDiario301'];
-export default function Hub({user,open,games,shortcuts}) {
+export default function Hub({user,open}) {
   const key='pp-arcade:'+user;
   const [pet,save]=useState(()=>petState(key));
   const [deals,setDeals]=useState(null);
@@ -35,8 +35,6 @@ export default function Hub({user,open,games,shortcuts}) {
   const dialog=useRef();
   const level=1+Math.floor(pet.xp/20);
   const today=new Date().toDateString();
-  const existing=[...shortcuts,...games].find(g=>/juegodiario301/i.test([g.name,g.label,g.link,g.url].join('').replace(/\s/g,'')));
-  const daily=pet.daily||existing?.url||existing?.link;
   function update(patch) {
     const next={...pet,...patch};
     save(next);
@@ -53,7 +51,7 @@ export default function Hub({user,open,games,shortcuts}) {
   },[]);
   function go(url) {dialog.current.close();open(url)}
   function show(i) {
-    if(i===3 && daily)return go(daily);
+    if(i===3)return go('https://301juegodiario.com/');
     setPanel(i);play(-1);dialog.current.showModal();
   }
   function reward(n) {
@@ -66,7 +64,7 @@ export default function Hub({user,open,games,shortcuts}) {
   return <div className="pinga-hub">
     {labels.map((label,i)=><button key={label} className={'hub-tile hub-'+i} onClick={()=>show(i)}>
       {i===1?<Pet level={level}/>:<span aria-hidden="true">{['🕹️','','🏷️','📆'][i]}</span>}
-      <div><b>{label}</b><small>{['3 minijuegos',pet.name+' · Nv. '+level,top?'−'+top.off+'% · '+top.name:'Ver descuentos',daily?'Jugar ahora':'Añadir enlace'][i]}</small></div>
+      <div><b>{label}</b><small>{['3 minijuegos',pet.name+' · Nv. '+level,top?'−'+top.off+'% · '+top.name:'Ver descuentos','Jugar ahora'][i]}</small></div>
     </button>)}
     <dialog className="hub-dialog" ref={dialog} aria-label={labels[panel]} onClose={()=>{play(-1);setPanel(-1)}}>
       <button className="hub-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>✕</button>
@@ -84,9 +82,6 @@ export default function Hub({user,open,games,shortcuts}) {
           <button key={g.id} className="hub-list" onClick={()=>go('https://store.steampowered.com/app/'+g.id+'/')}>
             {g.name}<small>−{g.off}% · {euro.format(g.price/100)}</small></button>)}
         <button onClick={()=>go(specials)}>Todas las ofertas ↗</button></>}
-      {panel===3 && <><h2>JuegoDiario301</h2><form onSubmit={e=>{
-        e.preventDefault();const url=e.target.elements.link.value.trim();update({daily:url});go(url);
-      }}><input name="link" aria-label="Enlace" type="url" required pattern="https?://.+" placeholder="https://…" /><button>Guardar y abrir</button></form></>}
       {warning&&<p>No se pudo guardar en este navegador.</p>}
     </dialog>
   </div>;
