@@ -1,3 +1,4 @@
+import Studio from './Studio.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './icons.jsx';
 import Background from './Background.jsx';
@@ -270,6 +271,7 @@ export default function Browser({ me, setMe, onLogout }) {
             style={{ whiteSpace: 'nowrap', color: 'inherit' }}>Abrir sin proxy ↗</a>}
           {isWeb && <button type="button" className="star" aria-label="Añadir a accesos directos" onClick={bookmark}><Icon name="star" size={16} /></button>}
         </form>
+        <Studio key={me.username} user={me.username} />
         <UserMenu me={me} setMe={setMe} displayName={s.name} onLogout={() => onLogout(false)} />
       </div>
 

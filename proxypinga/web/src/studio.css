@@ -1,0 +1,45 @@
+.addrbar .addr { min-width:0 }
+.studio-open {gap:3px;flex-shrink:0;background:#252139;color:#98fce1}
+.studio-open i {width:3px;background:currentColor;border-radius:4px}
+.studio-open .pulse {animation:pp-bounce .55s infinite alternate}
+.pp-studio {color-scheme:dark; width:min(760px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:1px solid #49425f;border-radius:24px;color:#faf8ff;background:#100e23;box-shadow:0 40px 130px #000b}
+.pp-studio[open] {animation:pp-arrive .32s var(--ease)}
+.pp-studio::backdrop {background:#070519b8;backdrop-filter:blur(8px)}
+.pp-studio header {position:relative;display:flex;justify-content:space-between;padding:20px 4%;height:clamp(115px,21vw,170px);align-items:flex-start;isolation:isolate}
+.pp-city {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.pp-city circle {transition:r .18s}
+.pp-city .twinkle {animation:pp-spark 2s infinite alternate}
+.pp-city .shoot {animation:pp-star 6s infinite}
+.pp-studio strong {font-size:clamp(24px,5vw,40px);letter-spacing:-.05em;text-shadow:0 2px 12px #281841}
+.pp-studio section {padding:0 4% 24px}
+.pp-studio button {border:1px solid #ffffff14;background:#25213b;border-radius:12px;padding:9px 14px;font-weight:750;transition:background .15s,transform .15s}
+.pp-studio button:hover:enabled {filter:brightness(1.25)}
+.pp-studio button:active:enabled {transform:scale(.94)}
+.studio-line {display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0}
+.studio-line label,.studio-line span {margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.studio-line input {accent-color:#90fce6;width:min(22vw,140px)}
+.pp-studio .studio-play,.studio-line button[aria-pressed=true] {background:#90fce6;color:#11152b}
+.studio-grid>div {display:grid;grid-template-columns:52px repeat(16,1fr);gap:4px;margin:5px 0;color:var(--tone);font-weight:750;font-size:13px;align-items:center}
+.studio-grid button {padding:0;height:clamp(29px,5vw,39px);border-radius:6px}
+.studio-grid button:nth-of-type(4n+1) {background:#383353}
+.studio-grid button[aria-pressed=true],.studio-pads button[data-lit=true],.studio-pads button:active:enabled {background:var(--tone);box-shadow:0 0 16px color-mix(in srgb,var(--tone) 24%,transparent);color:#110f24}
+.studio-grid button[data-lit=true] {outline:2px solid white;outline-offset:-2px;filter:brightness(1.25)}
+.studio-pads {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0}
+.studio-pads button {height:118px;color:var(--tone);border:2px solid currentColor;font-size:22px;opacity:1}
+.pp-studio small {color:#bdb7d2}
+@keyframes pp-arrive {from{opacity:0;transform:translateY(25px) scale(.96)}}
+@keyframes pp-bounce {to{transform:scaleY(.35)}}
+@keyframes pp-spark {to{opacity:.35}}
+@keyframes pp-star {0%{opacity:0;transform:translate(0,0)}4%{opacity:1}14%,100%{opacity:0;transform:translate(-190px,90px)}}
+@media(max-width:540px){
+  .pp-studio button:not(.studio-grid button){padding:9px;font-size:12px}
+  .studio-grid>div {gap:2px;grid-template-columns:36px repeat(16,1fr);font-size:10px}
+  .studio-grid button {border-radius:4px;height:36px}
+  .studio-line {gap:4px}
+  .studio-line label {font-size:11px}
+  .addrbar {padding:0 4px;gap:2px}
+  .addrbar .nav-btn {width:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pp-studio[open],.pp-studio *,.studio-open i.pulse {animation:none;transition:none}
+}
