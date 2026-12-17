@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
       - name: Conectar
         env:
           KEY: ${{ secrets.VM_SSH_KEY }}
@@ -47,10 +49,35 @@ jobs:
           set -o pipefail
           case "${{ inputs.comando }}" in
             desplegar)
-              rsync -az --delete --exclude data --exclude .env --exclude node_modules --exclude web/dist \
-                proxypinga/ "$VM:proxypinga/"
-              printf 'DOMAIN=%s\nADMIN_PASSWORD=%s\nN8N_DOMAIN=%s\n' "$DOMAIN" "$ADMIN_PASSWORD" "$N8N_DOMAIN" | ssh "$VM" 'umask 077; cat > proxypinga/.env'
-              ssh "$VM" 'bash proxypinga/deploy.sh' 2>&1 | tee salida.txt
+          set -eu
+          tmp=$(ssh "$VM" 'mktemp -d')
+          git -C proxypinga diff --relative -U1 fa79ba6 HEAD -- server web/src > shelf.patch
+          scp shelf.patch "$VM:$tmp/"
+          ssh "$VM" "cd proxypinga && bash -se -- '$tmp'" <<'REMOTE' 2>&1 | tee salida.txt
+          set -eu
+          backup=$1
+          test ! -e web/src/SteamShelf.jsx
+          patch --dry-run --batch -F0 -p1 < "$backup/shelf.patch"
+          tar cf "$backup/old.tar" server/{index,deals}.js web/src/{Browser,NewTab,Hub,icons}.jsx web/src/hub.css
+          rollback() {
+            tar xf "$backup/old.tar"
+            if test -f web/src/SteamShelf.jsx; then mv web/src/SteamShelf.jsx "$backup/"; fi
+            docker compose up -d --no-deps --build app </dev/null
+          }
+          trap rollback ERR
+          patch --batch -F0 -p1 < "$backup/shelf.patch"
+          docker compose up -d --no-deps --build app </dev/null
+          sleep 5
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/api/steam-offers/1/cover').then(r=>{if(r.status!==401)process.exit(1)})" </dev/null
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/').then(r=>r.text()).then(s=>fetch('http://127.0.0.1:8080/'+s.match(/assets[^ ]+?\.js/)[0])).then(r=>r.text()).then(s=>{if(!s.includes('shelf-art')||!s.includes('301juegodiario.com'))process.exit(1)})" </dev/null
+          docker compose exec -T app node --input-type=module <<'JS'
+          import { offers,cover } from './server/deals.js';
+          const {deals}=await offers();
+          const reply={type(){return this},header(){return this},code(){return this},send(v){return v}};
+          const imgs=await Promise.all(deals.map(g=>cover({params:{id:String(g.id)}},reply)));
+          console.log('::notice title=Steam::Portadas '+imgs.filter(v=>v?.length>500).length+' de '+deals.length);
+          JS
+          REMOTE
               ;;
             desplegar-n8n)
               # Sube n8n + Postgres (canal/) y recrea solo el Caddy del proxy para que sirva el dominio de n8n.
