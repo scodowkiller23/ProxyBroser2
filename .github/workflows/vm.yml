@@ -51,13 +51,15 @@ jobs:
             desplegar)
           set -eu
           tmp=$(ssh "$VM" 'mktemp -d')
-          git -C proxypinga diff --relative -U1 fa79ba6 HEAD -- server web/src > shelf.patch
+          git -C proxypinga diff --relative -U1 fa79ba6 HEAD -- server web/src ':!web/src/NewTab.jsx' > shelf.patch
           scp shelf.patch "$VM:$tmp/"
           ssh "$VM" "cd proxypinga && bash -se -- '$tmp'" <<'REMOTE' 2>&1 | tee salida.txt
           set -eu
           backup=$1
           test ! -e web/src/SteamShelf.jsx
           patch --dry-run --batch -F0 -p1 < "$backup/shelf.patch"
+          test "$(grep -Fc 'function NewTab({ s,' web/src/NewTab.jsx)" = 1
+          test "$(grep -Fc '{inlineShortcuts && (' web/src/NewTab.jsx)" = 1
           tar cf "$backup/old.tar" server/{index,deals}.js web/src/{Browser,NewTab,Hub,icons}.jsx web/src/hub.css
           rollback() {
             tar xf "$backup/old.tar"
@@ -65,6 +67,8 @@ jobs:
             docker compose up -d --no-deps --build app </dev/null
           }
           trap rollback ERR
+          sed -i 's/function NewTab({ s,/function NewTab({ hub, s,/; /{inlineShortcuts \&\& (/i\        <div className="hub-slot" style={{width:L.searchW}}>{hub}</div>' web/src/NewTab.jsx
+          grep -q 'className="hub-slot"' web/src/NewTab.jsx
           patch --batch -F0 -p1 < "$backup/shelf.patch"
           docker compose up -d --no-deps --build app </dev/null
           sleep 5
