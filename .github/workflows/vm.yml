@@ -47,23 +47,23 @@ jobs:
           set -o pipefail
           case "${{ inputs.comando }}" in
             desplegar)
-              set -eu
-              node --test proxypinga/tests/proxy.test.js
-              tmp=$(ssh "$VM" 'mktemp -d')
-              scp proxypinga/web/public/sw.js proxypinga/web/src/Browser.jsx "$VM:$tmp/"
-              ssh "$VM" "cd proxypinga && bash -se -- '$tmp'" <<'REMOTE'
-              set -eu
-              backup=$1
-              cp web/public/sw.js "$backup/sw.old"
-              cp web/src/Browser.jsx "$backup/Browser.old"
-              trap 'cp "$backup/sw.old" web/public/sw.js; cp "$backup/Browser.old" web/src/Browser.jsx' ERR
-              cp "$backup/sw.js" web/public/sw.js
-              cp "$backup/Browser.jsx" web/src/Browser.jsx
-              docker compose up -d --no-deps --build app
-              sleep 5
-              docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/sw.js').then(r=>r.text()).then(s=>{if(!s.includes('instalarTurn'))process.exit(1)})"
-              echo "Proxy verificado. Respaldo $backup"
-              REMOTE
+          set -eu
+          node --test proxypinga/tests/proxy.test.js
+          tmp=$(ssh "$VM" 'mktemp -d')
+          scp proxypinga/web/public/sw.js proxypinga/web/src/Browser.jsx "$VM:$tmp/"
+          ssh "$VM" "cd proxypinga && bash -se -- '$tmp'" <<'REMOTE' 2>&1 | tee salida.txt
+          set -eu
+          backup=$1
+          cp web/public/sw.js "$backup/sw.old"
+          cp web/src/Browser.jsx "$backup/Browser.old"
+          trap 'cp "$backup/sw.old" web/public/sw.js; cp "$backup/Browser.old" web/src/Browser.jsx' ERR
+          cp "$backup/sw.js" web/public/sw.js
+          cp "$backup/Browser.jsx" web/src/Browser.jsx
+          docker compose up -d --no-deps --build app
+          sleep 5
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/sw.js').then(r=>r.text()).then(s=>{if(!s.includes('instalarTurn'))process.exit(1)})"
+          echo "Proxy verificado. Respaldo $backup"
+          REMOTE
               ;;
             desplegar-n8n)
               # Sube n8n + Postgres (canal/) y recrea solo el Caddy del proxy para que sirva el dominio de n8n.
